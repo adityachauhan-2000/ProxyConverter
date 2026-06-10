@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProCode - High-Performance Proxy Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #080c14;
+      --card-bg: rgba(17, 24, 39, 0.5);
+      --card-border: rgba(255, 255, 255, 0.06);
+      --text-primary: #f9fafb;
+      --text-secondary: #9ca3af;
+      --accent-glow: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+      --accent-blue: #3b82f6;
+      --accent-purple: #8b5cf6;
+      --accent-green: #10b981;
+      --accent-red: #ef4444;
+      --font-sans: 'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(37, 99, 235, 0.1) 0%, transparent 45%),
+        radial-gradient(circle at 90% 80%, rgba(124, 58, 237, 0.08) 0%, transparent 45%);
+      background-attachment: fixed;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .logo-section {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .logo-icon {
+      width: 44px;
+      height: 44px;
+      background: var(--accent-glow);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.35rem;
+      color: white;
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.3);
+    }
+
+    .logo-text h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      background: var(--accent-glow);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo-text p {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .badge {
+      background: rgba(16, 185, 129, 0.08);
+      color: var(--accent-green);
+      padding: 0.4rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid rgba(16, 185, 129, 0.15);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--accent-green);
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: 0 0 10px var(--accent-green);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.6; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    @media (min-width: 992px) {
+      .grid {
+        grid-template-columns: 1.1fr 0.9fr;
+      }
+      .full-width {
+        grid-column: span 2;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 2.25rem;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      transition: border-color 0.3s, transform 0.3s;
+      position: relative;
+    }
+
+    .card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.05);
+      pointer-events: none;
+    }
+
+    .card:hover {
+      border-color: rgba(255, 255, 255, 0.12);
+      transform: translateY(-2px);
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .card-title svg {
+      color: var(--accent-blue);
+      flex-shrink: 0;
+    }
+
+    /* Form Styles */
+    .form-row {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group {
+      flex: 1;
+    }
+
+    .form-group-method {
+      flex: 0 0 110px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 0.85rem 1.2rem;
+      color: white;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+
+    select {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='rgba(255,255,255,0.5)'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      background-size: 1.25rem;
+      padding-right: 2.25rem;
+    }
+
+    button {
+      background: var(--accent-glow);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 0.85rem 1.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: var(--font-sans);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.25);
+    }
+
+    button:hover {
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
+      opacity: 0.95;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      background: #374151;
+      box-shadow: none;
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    /* System Status */
+    .status-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .status-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.9rem 1.25rem;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .status-label {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .status-value {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent-blue);
+    }
+
+    .status-value.success {
+      color: var(--accent-green);
+    }
+
+    /* Code Block Styles */
+    .code-box {
+      background: #04060a;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      margin-top: 1.25rem;
+      overflow: hidden;
+    }
+
+    .code-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.6rem 1.25rem;
+      background: rgba(255, 255, 255, 0.02);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .copy-btn {
+      background: transparent;
+      border: none;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      box-shadow: none;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.2s;
+    }
+
+    .copy-btn:hover {
+      color: white;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    pre {
+      padding: 1.25rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: #e5e7eb;
+      line-height: 1.5;
+    }
+
+    /* Console logs */
+    .console {
+      background: #020305;
+      border-radius: 12px;
+      padding: 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      min-height: 160px;
+      max-height: 280px;
+      overflow-y: auto;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      color: var(--accent-green);
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8);
+      white-space: pre-wrap;
+    }
+
+    .console.error {
+      color: var(--accent-red);
+    }
+
+    .console-placeholder {
+      color: #4b5563;
+      font-style: italic;
+    }
+
+    /* Integration Steps */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .step {
+      display: flex;
+      gap: 1.25rem;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      background: rgba(124, 58, 237, 0.1);
+      color: var(--accent-purple);
+      border: 1px solid rgba(124, 58, 237, 0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .step-text h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .step-text p {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .step-text code {
+      font-family: var(--font-mono);
+      color: var(--accent-blue);
+      background: rgba(59, 130, 246, 0.05);
+      padding: 0.1rem 0.3rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo-section">
+        <div class="logo-icon">&lt;&gt;</div>
+        <div class="logo-text">
+          <h1>ProCode Proxy</h1>
+          <p>Secure Tunnel Hub</p>
+        </div>
+      </div>
+      <div class="badge">
+        <span class="badge-dot"></span>
+        System Active
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Left Panel: Interactive Console -->
+      <div class="card">
+        <div class="card-title">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Interactive Proxy Console
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group-method">
+            <label for="req-method">Method</label>
+            <select id="req-method">
+              <option value="GET">GET</option>
+              <option value="POST">POST</option>
+              <option value="PUT">PUT</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="req-url">Target URL</label>
+            <input type="text" id="req-url" value="https://api.ipify.org?format=json" placeholder="e.g. https://api.ipify.org">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+          <button id="send-btn" onclick="testProxy()">
+            <span>Fetch via Proxy</span>
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </button>
+        </div>
+
+        <label>Console Output</label>
+        <div id="console-output" class="console">
+          <span class="console-placeholder">Awaiting fetch trigger... output will appear here.</span>
+        </div>
+      </div>
+
+      <!-- Right Panel: Status & Local Tunnel Guide -->
+      <div class="card">
+        <div class="card-title">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.636 18.364a9 9 0 010-12.728m12.728 0a9 9 0 010 12.728m-9.9-2.828a5 5 0 117.07 0M12 12h.01" />
+          </svg>
+          Service Overview
+        </div>
+
+        <div class="status-panel">
+          <div class="status-item">
+            <span class="status-label">Server Public URL</span>
+            <span class="status-value" id="pub-url">{{PUBLIC_URL}}</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Local SOCKS5 Port</span>
+            <span class="status-value">1080</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Tunnel Gateway Path</span>
+            <span class="status-value">/tunnel</span>
+          </div>
+        </div>
+
+        <div class="code-box">
+          <div class="code-box-header">
+            <span>Local Tunnel Client Launch Command</span>
+            <button class="copy-btn" onclick="copyText('tunnel-cmd-code', this)">
+              <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+              </svg>
+              <span>Copy</span>
+            </button>
+          </div>
+          <pre id="tunnel-cmd-code">node local-tunnel.js {{PUBLIC_URL}} 1080</pre>
+        </div>
+      </div>
+
+      <!-- Website Integration Code Block -->
+      <div class="card full-width">
+        <div class="card-title">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
+          </svg>
+          Embed Website Integration Snippet
+        </div>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">
+          Place the script below in your website's <code>&lt;head&gt;</code> section. It will expose a global function <code>window.proxyFetch(url, options)</code> that routes all outbound AJAX requests directly through your Render proxy.
+        </p>
+
+        <div class="code-box">
+          <div class="code-box-header">
+            <span>HTML Head Integration</span>
+            <button class="copy-btn" onclick="copyText('integration-code', this)">
+              <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+              </svg>
+              <span>Copy</span>
+            </button>
+          </div>
+          <pre id="integration-code">&lt;!-- Embed script inside &lt;head&gt; --&gt;
+&lt;script src="{{PUBLIC_URL}}/proxy-client.js"&gt;&lt;/script&gt;
+
+&lt;script&gt;
+  (async function() {
+    // Example call
+    if (window.proxyFetch) {
+      const res = await window.proxyFetch('https://api.ipify.org?format=json');
+      console.log('Proxied IP Response:', res);
+    }
+  })();
+&lt;/script&gt;</pre>
+        </div>
+      </div>
+
+      <!-- Quick Start Guide -->
+      <div class="card full-width">
+        <div class="card-title">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+          SOCKS5 Browser Extension Integration Steps
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-text">
+              <h3>Start the Local Tunnel Client</h3>
+              <p>On your local computer, open a terminal in your project directory and execute the tunnel command (from the Service Overview panel). This creates a local TCP bridge at <code>127.0.0.1:1080</code> that pipes traffic over WebSockets to your Render deployment.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-text">
+              <h3>Install Proxy SwitchyOmega</h3>
+              <p>Download and install <strong>Proxy SwitchyOmega</strong> (or any browser proxy extension) in Chrome or Firefox.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-text">
+              <h3>Configure SOCKS5 Profile</h3>
+              <p>Create a new proxy profile in SwitchyOmega. Set the protocol to <strong>SOCKS5</strong>, the server to <code>127.0.0.1</code>, and the port to <code>1080</code>. Click <strong>Apply Changes</strong>.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-text">
+              <h3>Activate and Verify</h3>
+              <p>Click the SwitchyOmega extension icon and choose your new proxy profile. Visit <a href="https://api.ipify.org" target="_blank" style="color: var(--accent-blue);">api.ipify.org</a> to confirm that your IP address matches the proxy server's IP address.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function testProxy() {
+      const btn = document.getElementById('send-btn');
+      const consoleEl = document.getElementById('console-output');
+      const url = document.getElementById('req-url').value.trim();
+      const method = document.getElementById('req-method').value;
+
+      if (!url) {
+        alert('Please specify a target URL');
+        return;
+      }
+
+      btn.disabled = true;
+      consoleEl.innerHTML = `<span style="color: #6b7280; font-style: italic;">Initiating proxied request. Sending payload...</span>`;
+      consoleEl.className = "console";
+
+      try {
+        const response = await fetch('/proxy-fetch', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ url, method })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          // Format headers nicely
+          let headersStr = '';
+          if (data.headers) {
+            for (let [k, v] of Object.entries(data.headers)) {
+              headersStr += `${k}: ${v}\n`;
+            }
+          }
+          
+          let bodyPreview = '';
+          try {
+            // Try formatting body as pretty JSON if applicable
+            const parsed = JSON.parse(data.body);
+            bodyPreview = JSON.stringify(parsed, null, 2);
+          } catch(e) {
+            bodyPreview = data.body;
+          }
+
+          consoleEl.innerHTML = `[SUCCESS] Proxy Response: HTTP ${data.status} ${data.statusText || ''}\n\n` + 
+            `--- RESPONSE HEADERS ---\n${headersStr}\n` +
+            `--- RESPONSE BODY ---\n${bodyPreview}`;
+        } else {
+          consoleEl.className = "console error";
+          consoleEl.innerHTML = `[ERROR] ${data.error || 'Request failed'}`;
+        }
+      } catch (err) {
+        consoleEl.className = "console error";
+        consoleEl.innerHTML = `[ERROR] Failed to communicate with proxy helper: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function copyText(elementId, button) {
+      const codeText = document.getElementById(elementId).innerText;
+      navigator.clipboard.writeText(codeText).then(() => {
+        const originalText = button.innerHTML;
+        button.innerHTML = `
+          <svg width="12" height="12" fill="none" stroke="#10b981" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <span style="color: #10b981;">Copied!</span>
+        `;
+        setTimeout(() => {
+          button.innerHTML = originalText;
+        }, 1500);
+      });
+    }
+  </script>
+</body>
+</html>

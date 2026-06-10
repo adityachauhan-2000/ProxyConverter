@@ -1,16 +1,24 @@
 // selenium-client.js
 // ============================================================
-// Uses the SOCKS5 proxy (port 1080) for all browser traffic
+// Selenium test client configured to route traffic through
+// the local SOCKS5 tunnel connected to the Render proxy server.
+//
+// PREREQUISITE:
+// Make sure you have started your local tunnel first:
+//   node local-tunnel.js <render-url> 1080
 // ============================================================
 
 const { Builder } = require('selenium-webdriver');
 const chrome = require('selenium-webdriver/chrome');
-const path = require('path');
 
-// Configure Chrome to use the SOCKS5 proxy
+// SOCKS5 tunnel port (ensure it matches the local-tunnel.js port)
+const TUNNEL_PORT = 1080;
+
+// Configure Chrome to route traffic through the SOCKS5 tunnel
 const options = new chrome.Options();
-options.addArguments(`--proxy-server=socks5://127.0.0.1:1080`);
-// Optional: disable automation flags to appear more like a real user
+options.addArguments(`--proxy-server=socks5://127.0.0.1:${TUNNEL_PORT}`);
+
+// Disable automation flags to appear more like a real human browser
 options.addArguments('--disable-blink-features=AutomationControlled');
 options.setUserPreferences({
   'credentials_enable_service': false,
@@ -18,20 +26,30 @@ options.setUserPreferences({
 });
 
 async function runTest() {
+  console.log(`Initializing Selenium Chrome instance routing through SOCKS5 tunnel on port ${TUNNEL_PORT}...`);
+  
   let driver = await new Builder()
     .forBrowser('chrome')
     .setChromeOptions(options)
     .build();
 
   try {
-    await driver.get('https://api.ipify.org'); // returns your public IP
-    let ip = await driver.findElement({ tagName: 'body' }).getText();
-    console.log(`Your IP through SOCKS5 proxy: ${ip}`);
+    // 1. Fetch IP to verify SOCKS5 routing
+    console.log('Navigating to api.ipify.org to check proxy IP...');
+    await driver.get('https://api.ipify.org?format=json');
+    let rawJson = await driver.findElement({ tagName: 'body' }).getText();
+    console.log(`\x1b[32mProxy routing verified! Returned IP details: ${rawJson}\x1b[0m`);
 
-    // Also test a website that shows detailed proxy info
+    // 2. Load detailed check page
+    console.log('Loading detailed IP lookup page...');
     await driver.get('https://whatismyipaddress.com');
-    await driver.sleep(3000); // wait to see result manually
+    
+    // Hold browser open for 5 seconds to manually observe
+    await driver.sleep(5000); 
+  } catch (err) {
+    console.error(`\x1b[31mError during execution: ${err.message}\x1b[0m`);
   } finally {
+    console.log('Closing browser session...');
     await driver.quit();
   }
 }
