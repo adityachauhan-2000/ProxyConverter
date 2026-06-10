@@ -1,0 +1,20 @@
+{
+  "name": "procode",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.2.1",
+    "multi-type-proxy": "^1.0.2",
+    "node-fetch": "^2.7.0",
+    "socks-proxy-agent": "^10.0.0"
+  }
+}

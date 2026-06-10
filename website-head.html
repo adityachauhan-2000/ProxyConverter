@@ -1,0 +1,24 @@
+<!-- website-head.html -->
+<!-- Copy this code block into the <head> section of ANY website -->
+<head>
+  <!-- ... other meta tags, title, etc ... -->
+  
+  <!-- Load the SOCKS5 proxy CDN script (replace IP with your server's public IP) -->
+  <script src="http://YOUR_SERVER_PUBLIC_IP:3000/proxy-client.js"></script>
+
+  <!-- Optional: Use the proxy immediately -->
+  <script>
+    (async function() {
+      // Example: fetch Google's homepage through the SOCKS5 proxy
+      if (window.proxyFetch) {
+        const result = await window.proxyFetch('https://www.google.com');
+        console.log('Proxied response:', result.status);
+        if (result.body) {
+          console.log('First 200 chars:', result.body.substring(0, 200));
+        }
+      } else {
+        console.error('Proxy script not loaded');
+      }
+    })();
+  </script>
+</head>
